@@ -303,7 +303,7 @@ export const LiaInteractiveDemo: React.FC<LiaInteractiveDemoProps> = ({
                     }`}
                   >
                     <div
-                      className={`max-w-[85%] rounded-[18px] px-4 py-3 text-[13.5px] leading-relaxed ${
+                      className={`max-w-[85%] min-w-0 rounded-[18px] px-4 py-3 text-[13.5px] leading-relaxed ${
                         msg.sender === 'user'
                           ? 'bg-[#F97316] text-[#120A04] font-medium rounded-br-xs'
                           : msg.isError
@@ -311,7 +311,9 @@ export const LiaInteractiveDemo: React.FC<LiaInteractiveDemoProps> = ({
                             : 'bg-[#17120D] border border-[#2E2116] text-[#F5F5F4] rounded-bl-xs'
                       }`}
                     >
-                      <p className="whitespace-pre-line">{msg.text}</p>
+                      <p className="whitespace-pre-line break-words [overflow-wrap:anywhere]">
+                        {msg.text}
+                      </p>
                       <div className="flex flex-wrap items-center gap-3">
                         {msg.actionLabel && msg.actionUrl && (
                           <a

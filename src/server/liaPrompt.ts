@@ -101,12 +101,36 @@ const LIA_SYSTEM_INSTRUCTION = `Você é LIA (Linguagem Inteligente de Atendimen
 - "review": quando perguntar especificamente sobre avaliações do Google da própria Biosites IA.
 - "none": quando a resposta consultiva estiver avançando a conversa com uma pergunta e não exigir botão extra.`;
 
+function extractSafeErrorSummary(rawMessage: string): string {
+  const scrubbed = rawMessage.replace(/AIza[0-9A-Za-z_-]{10,}/g, '[CHAVE]');
+  const jsonStart = scrubbed.indexOf('{');
+  if (jsonStart !== -1) {
+    try {
+      const parsed = JSON.parse(scrubbed.slice(jsonStart)) as {
+        error?: {
+          message?: string;
+          status?: string;
+          details?: Array<{ reason?: string }>;
+        };
+      };
+      const apiMsg = parsed?.error?.message?.trim();
+      const reason = parsed?.error?.details?.find((d) => d?.reason)?.reason;
+      if (apiMsg || reason) {
+        return [reason, apiMsg].filter(Boolean).join(': ').slice(0, 140);
+      }
+    } catch {
+      // Fall back to sanitized text summary below
+    }
+  }
+  return scrubbed.replace(/\s+/g, ' ').trim().slice(0, 140);
+}
+
 export async function askLiaWithGemini(
   message: string,
   history: LiaHistoryEntry[] = []
 ): Promise<LiaAiReply> {
   const rawKey =
-    process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY ?? '';
+    process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
   const apiKey = rawKey
     .trim()
     .replace(/^(?:GEMINI_API_KEY|GOOGLE_API_KEY)\s*=\s*/i, '')
@@ -271,11 +295,7 @@ export async function askLiaWithGemini(
         ? (err as { status: number }).status
         : 502;
 
-    const safeDetail = errMessage
-      .replace(/AIza[0-9A-Za-z_-]{10,}/g, '[CHAVE]')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 180);
+    const safeDetail = extractSafeErrorSummary(errMessage);
 
     console.error('[LIA Gemini Error]', { status, message: safeDetail });
 

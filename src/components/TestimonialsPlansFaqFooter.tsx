@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
+  CalendarDays,
   Check,
   Headphones,
   Instagram,
@@ -24,7 +25,6 @@ import {
   formatBRL,
 } from '../data/biositesData';
 import { BiositesLogo, PixIcon, SectionHeading, WhatsAppIcon } from './BrandMark';
-import { FooterLocationMap } from './FooterLocationMap';
 import { SafeImage } from './SafeImage';
 
 interface TestimonialsPlansFaqFooterProps {
@@ -466,7 +466,37 @@ export const TestimonialsPlansFaqFooter: React.FC<
           </div>
         </div>
 
-        <FooterLocationMap />
+        <div className="mt-8 pt-8 border-t border-[#2E1F13]">
+          <a
+            href={buildWhatsAppUrl(
+              'Olá! Gostaria de agendar um horário online.'
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="max-w-2xl mx-auto group flex items-center justify-between gap-3.5 px-4 sm:px-5 py-4 rounded-[18px] bg-[#120D09] hover:bg-[#1B130C] border border-[#382515] hover:border-[#F97316] transition-all shadow-boutique active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-11 h-11 rounded-[12px] bg-[#24170E] border border-[#4A2D14] text-[#F97316] flex items-center justify-center shrink-0">
+                <CalendarDays className="w-5.5 h-5.5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[15.5px] font-bold text-white leading-snug group-hover:text-[#FB923C] transition-colors">
+                  Agendar horário online
+                </p>
+                <p className="text-[12.5px] text-[#B8AFA8] mt-0.5 leading-snug">
+                  Escolha o dia e a hora pelo WhatsApp em poucos toques
+                </p>
+              </div>
+            </div>
+
+            <span
+              className="w-9 h-9 rounded-full bg-[#25D366]/15 border border-[#25D366]/40 text-[#25D366] flex items-center justify-center shrink-0 group-hover:bg-[#25D366] group-hover:text-[#0B0806] transition-colors"
+              aria-hidden="true"
+            >
+              <WhatsAppIcon className="w-4.5 h-4.5" />
+            </span>
+          </a>
+        </div>
 
         <div className="mt-8 pt-5 border-t border-[#2E1F13] text-center space-y-1">
           <p className="text-[13px] text-[#E7E0D9] font-medium">
