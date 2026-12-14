@@ -271,7 +271,13 @@ export async function askLiaWithGemini(
         ? (err as { status: number }).status
         : 502;
 
-    console.error('[LIA Gemini Error]', { status, message: errMessage });
+    const safeDetail = errMessage
+      .replace(/AIza[0-9A-Za-z_-]{10,}/g, '[CHAVE]')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 180);
+
+    console.error('[LIA Gemini Error]', { status, message: safeDetail });
 
     if (
       status === 429 ||
@@ -289,7 +295,7 @@ export async function askLiaWithGemini(
       errMessage.includes('API key not valid')
     ) {
       throw new LiaServiceError(
-        'A GEMINI_API_KEY configurada no servidor é inválida. Crie uma chave do Google AI Studio (sem aspas) e faça um novo deploy.',
+        'A GEMINI_API_KEY configurada no servidor é inválida. Crie uma chave gratuita no Google AI Studio (aistudio.google.com/apikey), cole sem aspas e faça um novo deploy.',
         403
       );
     }
@@ -310,7 +316,7 @@ export async function askLiaWithGemini(
       errMessage.toLowerCase().includes('not found')
     ) {
       throw new LiaServiceError(
-        'Modelo Gemini não encontrado ou indisponível para a chave configurada no servidor.',
+        `Modelo Gemini indisponível para a chave configurada no servidor (${safeDetail}).`,
         404
       );
     }
@@ -322,7 +328,7 @@ export async function askLiaWithGemini(
       errMessage.includes('API_KEY_SERVICE_BLOCKED')
     ) {
       throw new LiaServiceError(
-        'Chave da API Gemini sem permissão (verifique se a Generative Language API está ativa ou gere uma chave no Google AI Studio).',
+        `Chave da API Gemini sem permissão (${safeDetail}). Crie uma chave própria do Gemini no Google AI Studio (aistudio.google.com/apikey) ou ative a Generative Language API.`,
         403
       );
     }
