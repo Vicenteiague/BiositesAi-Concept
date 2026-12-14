@@ -14,6 +14,12 @@ export const BIOSITES_BRAND = {
   instagramHandle: '@biositesaipp',
   instagramUrl: 'https://www.instagram.com/biositesaipp/',
   googleReviewUrl: 'https://g.page/r/CRV6qIFyKdSEEBM/review',
+  mapsShortUrl: 'https://maps.app.goo.gl/H2ryHrEQQBdfYkTw5',
+  locationName: 'BiositesAI · Start Mkt Local',
+  locationAddress:
+    'Rua Luiz Pinto Magalhães, 154 - Santa Isabel, Ponta Porã - MS, 79904-282',
+  locationDirectionsUrl:
+    'https://www.google.com/maps/dir/?api=1&destination=Rua+Luiz+Pinto+Magalh%C3%A3es%2C+154+-+Santa+Isabel%2C+Ponta+Por%C3%A3+-+MS%2C+79904-282',
   pixReceiver: 'BiositesAI Digital Ltda',
   pixPayload:
     '00020126580014BR.GOV.BCB.PIX0136contato@biositesai.com.br5204000053039865802BR5910BIOSITESAI6012CAMPO GRANDE62160512BIOSITESAIMC6304E41D',

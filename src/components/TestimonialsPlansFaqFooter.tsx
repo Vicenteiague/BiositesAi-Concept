@@ -24,6 +24,7 @@ import {
   formatBRL,
 } from '../data/biositesData';
 import { BiositesLogo, PixIcon, SectionHeading, WhatsAppIcon } from './BrandMark';
+import { FooterLocationMap } from './FooterLocationMap';
 import { SafeImage } from './SafeImage';
 
 interface TestimonialsPlansFaqFooterProps {
@@ -464,6 +465,8 @@ export const TestimonialsPlansFaqFooter: React.FC<
             </div>
           </div>
         </div>
+
+        <FooterLocationMap />
 
         <div className="mt-8 pt-5 border-t border-[#2E1F13] text-center space-y-1">
           <p className="text-[13px] text-[#E7E0D9] font-medium">
