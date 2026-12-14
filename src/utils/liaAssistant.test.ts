@@ -4,6 +4,8 @@ import {
   buildOrderWhatsAppMessage,
   calculateCartTotals,
   generateLiaReply,
+  resolveLiaAction,
+  sanitizeLiaHistory,
 } from './liaAssistant';
 import { PRICING_PLANS, CATALOG_MODELS } from '../data/biositesData';
 import {
@@ -70,5 +72,32 @@ test('Catalog formats 6x installment string cleanly', () => {
   const text = formatSixInstallments(297);
   assert.match(text, /^ou 6x de R\$/);
   assert.match(text, /49,50/);
+});
+
+test('LIA action resolver maps action types to WhatsApp, models, demo and review URLs', () => {
+  const wa = resolveLiaAction('whatsapp', 'Quero um Biosite para barbearia');
+  assert.equal(wa.actionLabel, 'Falar no WhatsApp agora');
+  assert.ok(wa.actionUrl?.includes('wa.me/5567993174612'));
+
+  const models = resolveLiaAction('models');
+  assert.equal(models.actionUrl, '#modelos');
+
+  const review = resolveLiaAction('review');
+  assert.ok(review.actionUrl?.includes('g.page'));
+
+  const none = resolveLiaAction('none');
+  assert.equal(none.actionUrl, undefined);
+});
+
+test('LIA history sanitizer excludes welcome message and error entries', () => {
+  const cleaned = sanitizeLiaHistory([
+    { id: 'lia-welcome', sender: 'lia', text: 'Oi', timeLabel: 'Agora' },
+    { id: 'u1', sender: 'user', text: 'Tenho uma barbearia', timeLabel: '10:00' },
+    { id: 'e1', sender: 'lia', text: 'Erro', timeLabel: '10:00', isError: true },
+    { id: 'l1', sender: 'lia', text: 'Posso atender 24h!', timeLabel: '10:01' },
+  ]);
+  assert.equal(cleaned.length, 2);
+  assert.equal(cleaned[0].sender, 'user');
+  assert.equal(cleaned[1].text, 'Posso atender 24h!');
 });
 

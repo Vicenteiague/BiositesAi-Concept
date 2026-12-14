@@ -5,6 +5,14 @@ import {
   formatBRL,
 } from '../data/biositesData';
 
+export type LiaActionType =
+  | 'none'
+  | 'whatsapp'
+  | 'demo'
+  | 'models'
+  | 'review'
+  | 'schedule';
+
 export interface ChatMessage {
   id: string;
   sender: 'lia' | 'user';
@@ -12,6 +20,7 @@ export interface ChatMessage {
   timeLabel: string;
   actionLabel?: string;
   actionUrl?: string;
+  isError?: boolean;
 }
 
 export interface CartItem {
@@ -21,11 +30,72 @@ export interface CartItem {
 }
 
 export const LIA_SUGGESTIONS: string[] = [
-  'Quais são os serviços?',
-  'Quanto custa?',
-  'Funciona no iPhone e Android?',
-  'Quero falar com alguém',
+  'Tenho um negócio, como a LIA ajuda?',
+  'Quais são os planos, preços e prazos?',
+  'Tem desconto no PIX e garantia?',
+  'Quero falar com um especialista',
 ];
+
+export function resolveLiaAction(
+  actionType: LiaActionType,
+  whatsappPrefill?: string,
+  fallbackQuestion?: string
+): { actionLabel?: string; actionUrl?: string } {
+  switch (actionType) {
+    case 'whatsapp':
+      return {
+        actionLabel: 'Falar no WhatsApp agora',
+        actionUrl: buildWhatsAppUrl(
+          whatsappPrefill ||
+            (fallbackQuestion
+              ? `Olá! Conversei com a LIA no BiositesAI sobre: "${fallbackQuestion}"`
+              : 'Olá! Conversei com a LIA no BiositesAI e quero personalizar o meu.')
+        ),
+      };
+    case 'schedule':
+      return {
+        actionLabel: 'Agendar horário no WhatsApp',
+        actionUrl: buildWhatsAppUrl(
+          whatsappPrefill || 'Olá! Gostaria de agendar um horário online.'
+        ),
+      };
+    case 'demo':
+      return {
+        actionLabel: 'Ver modelo ao vivo',
+        actionUrl: BIOSITES_BRAND.demoModelUrl,
+      };
+    case 'models':
+      return {
+        actionLabel: 'Ver nossos modelos',
+        actionUrl: '#modelos',
+      };
+    case 'review':
+      return {
+        actionLabel: 'Ver avaliações no Google',
+        actionUrl: BIOSITES_BRAND.googleReviewUrl,
+      };
+    case 'none':
+    default:
+      return {};
+  }
+}
+
+export function sanitizeLiaHistory(
+  messages: ChatMessage[]
+): Array<{ sender: 'user' | 'lia'; text: string }> {
+  return messages
+    .filter(
+      (msg) =>
+        !msg.isError &&
+        msg.id !== 'lia-welcome' &&
+        msg.text.trim().length > 0
+    )
+    .slice(-10)
+    .map((msg) => ({
+      sender: msg.sender,
+      text: msg.text.trim(),
+    }));
+}
 
 function normalizeText(input: string): string {
   return input
