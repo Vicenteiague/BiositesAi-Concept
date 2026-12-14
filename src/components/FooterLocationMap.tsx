@@ -14,9 +14,16 @@ import { CalendarDays, ExternalLink, MapPin, Phone } from 'lucide-react';
 import { BIOSITES_BRAND, buildWhatsAppUrl } from '../data/biositesData';
 import { WhatsAppIcon } from './BrandMark';
 
+const RAW_MAPS_KEY = (
+  (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) ?? ''
+)
+  .trim()
+  .replace(/^VITE_GOOGLE_MAPS_API_KEY\s*=\s*/i, '')
+  .trim()
+  .replace(/^['"]|['"]$/g, '')
+  .trim();
 const MAPS_API_KEY =
-  (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined)?.trim() ||
-  '';
+  RAW_MAPS_KEY === 'MY_GOOGLE_MAPS_API_KEY' ? '' : RAW_MAPS_KEY;
 
 const PLACE_QUERY =
   'Start Mkt Local - Agência de marketing, Rua Luiz Pinto Magalhães, 154 - Santa Isabel, Ponta Porã - MS, 79904-282';

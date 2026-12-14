@@ -105,8 +105,15 @@ export async function askLiaWithGemini(
   message: string,
   history: LiaHistoryEntry[] = []
 ): Promise<LiaAiReply> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
+  const rawKey =
+    process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY ?? '';
+  const apiKey = rawKey
+    .trim()
+    .replace(/^(?:GEMINI_API_KEY|GOOGLE_API_KEY)\s*=\s*/i, '')
+    .trim()
+    .replace(/^['"]|['"]$/g, '')
+    .trim();
+  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
     throw new LiaServiceError(
       'A chave da API Gemini (GEMINI_API_KEY) não está configurada no servidor.',
       503
@@ -264,6 +271,8 @@ export async function askLiaWithGemini(
         ? (err as { status: number }).status
         : 502;
 
+    console.error('[LIA Gemini Error]', { status, message: errMessage });
+
     if (
       status === 429 ||
       errMessage.includes('RESOURCE_EXHAUSTED') ||
@@ -276,13 +285,44 @@ export async function askLiaWithGemini(
     }
 
     if (
+      errMessage.includes('API_KEY_INVALID') ||
+      errMessage.includes('API key not valid')
+    ) {
+      throw new LiaServiceError(
+        'A GEMINI_API_KEY configurada no servidor é inválida. Crie uma chave do Google AI Studio (sem aspas) e faça um novo deploy.',
+        403
+      );
+    }
+
+    if (
+      errMessage.includes('API_KEY_HTTP_REFERRER_BLOCKED') ||
+      errMessage.toLowerCase().includes('referer')
+    ) {
+      throw new LiaServiceError(
+        'A chave da API Gemini tem restrição de domínio (HTTP referrer) e foi bloqueada no servidor. Use uma chave sem restrição de site para o backend.',
+        403
+      );
+    }
+
+    if (
+      status === 404 ||
+      errMessage.includes('NOT_FOUND') ||
+      errMessage.toLowerCase().includes('not found')
+    ) {
+      throw new LiaServiceError(
+        'Modelo Gemini não encontrado ou indisponível para a chave configurada no servidor.',
+        404
+      );
+    }
+
+    if (
       status === 401 ||
       status === 403 ||
       errMessage.includes('PERMISSION_DENIED') ||
-      errMessage.includes('API_KEY_INVALID')
+      errMessage.includes('API_KEY_SERVICE_BLOCKED')
     ) {
       throw new LiaServiceError(
-        'Chave da API Gemini inválida ou sem permissão no servidor.',
+        'Chave da API Gemini sem permissão (verifique se a Generative Language API está ativa ou gere uma chave no Google AI Studio).',
         403
       );
     }
