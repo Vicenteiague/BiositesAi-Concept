@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-obsidian: #070606;
+  --color-canvas: #0B0806;
+  --color-surface: #14100C;
+  --color-surface-elevated: #1C150F;
+  --color-border-amber: #2E2014;
+  --color-orange-accent: #F97316;
+  --color-orange-light: #FB923C;
+  --color-ink: #F5F5F4;
+  --color-muted: #B8AFA8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #070606;
+    color: #F5F5F4;
+  }
+}
+
+/* Continuous editorial marquee */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 26s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Soft diagonal shimmer sweep on the primary WhatsApp metallic card */
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  55%,
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer-sweep 4.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+/* Hide scrollbars cleanly for horizontal carousels */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* BiositesAI burnt-amber & vibrant orange accent surfaces */
+.bg-taupe-metallic {
+  background: linear-gradient(135deg, #F97316 0%, #FB923C 50%, #EA580C 100%);
+}
+
+.bg-whatsapp-featured {
+  background: linear-gradient(125deg, #9A3412 0%, #EA580C 52%, #C2410C 100%);
+}
+
+.shadow-boutique {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-shimmer {
+    animation: none;
+  }
+}

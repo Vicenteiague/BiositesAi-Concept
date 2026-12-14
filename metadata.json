@@ -1,0 +1,8 @@
+{
+  "name": "BiositesAi",
+  "description": "BiositesAI — Mini site profissional com Agente de IA LIA 24h, Cartão de Visitas Digital NFC infinito e QR Code dinâmico no visual Biosite Remix.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
